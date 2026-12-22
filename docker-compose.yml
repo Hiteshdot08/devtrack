@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:16
+    container_name: devtrack-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: devtrack
+      POSTGRES_PASSWORD: devtrack
+      POSTGRES_DB: devtrack
+    ports:
+      - "5432:5432"
+    volumes:
+      - devtrack-data:/var/lib/postgresql/data
+
+volumes:
+  devtrack-data:
