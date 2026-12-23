@@ -32,6 +32,17 @@ function Card({ issue, onOpen }) {
       <p className="font-mono text-xs text-blue-600">{issue.project.key}-{issue.number}</p>
       <p>{issue.title}</p>
       <p className="mt-1 text-xs text-gray-500">{issue.priority}</p>
+      {issue.dueDate && (
+        <p className={`text-xs ${issue.status !== 'done' && issue.dueDate.slice(0, 10) < new Date().toLocaleDateString('en-CA') ? 'text-red-600' : 'text-gray-500'}`}>
+          Due {issue.dueDate.slice(0, 10)}
+        </p>
+      )}
+      <div className="mt-1 flex flex-wrap gap-1">
+        {issue.labels?.map((l) => {
+          const label = l.label || l;
+          return <span key={label.id} style={{ backgroundColor: label.color }} className="rounded px-1.5 text-xs text-white">{label.name}</span>;
+        })}
+      </div>
     </div>
   );
 }
