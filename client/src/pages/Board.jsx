@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { useAuth } from '../context/useAuth';
+import IssueModal from '../components/IssueModal';
 
 const COLUMNS = [
   ['todo', 'To do'],
@@ -14,7 +15,7 @@ const COLUMNS = [
 
 const message = (err) => err.response?.data?.error?.message || 'Could not reach the server';
 
-function Card({ issue }) {
+function Card({ issue, onOpen }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: issue.id });
   const style = transform ? { transform: `translate(${transform.x}px, ${transform.y}px)` } : undefined;
 
@@ -24,6 +25,7 @@ function Card({ issue }) {
       style={style}
       {...listeners}
       {...attributes}
+      onClick={() => onOpen(issue.id)}
       className={`cursor-grab touch-none rounded bg-white p-3 shadow ${isDragging ? 'relative z-10 opacity-80' : ''}`}
     >
       <p className="font-mono text-xs text-blue-600">{issue.project.key}-{issue.number}</p>
@@ -33,14 +35,14 @@ function Card({ issue }) {
   );
 }
 
-function Column({ status, label, issues }) {
+function Column({ status, label, issues, onOpen }) {
   const { setNodeRef, isOver } = useDroppable({ id: status });
 
   return (
     <section ref={setNodeRef} className={`min-h-64 rounded-lg p-3 ${isOver ? 'bg-blue-100' : 'bg-gray-200'}`}>
       <h2 className="mb-3 font-semibold">{label} ({issues.length})</h2>
       <div className="space-y-2">
-        {issues.map((issue) => <Card key={issue.id} issue={issue} />)}
+        {issues.map((issue) => <Card key={issue.id} issue={issue} onOpen={onOpen} />)}
       </div>
     </section>
   );
@@ -52,6 +54,7 @@ export default function Board() {
   const queryClient = useQueryClient();
   const [title, setTitle] = useState('');
   const [notice, setNotice] = useState('');
+  const [openId, setOpenId] = useState(null);
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
 
   const base = `/workspaces/${workspaceId}`;
@@ -125,10 +128,19 @@ export default function Board() {
       <DndContext sensors={sensors} onDragEnd={moveIssue}>
         <div className="grid gap-4 md:grid-cols-4">
           {COLUMNS.map(([status, label]) => (
-            <Column key={status} status={status} label={label} issues={data.filter((i) => i.status === status)} />
+            <Column onOpen={setOpenId} key={status} status={status} label={label} issues={data.filter((i) => i.status === status)} />
           ))}
         </div>
       </DndContext>
+      {data.some((i) => i.id === openId) && (
+        <IssueModal
+          key={openId}
+          workspaceId={workspaceId}
+          issue={data.find((i) => i.id === openId)}
+          onClose={() => setOpenId(null)}
+          onSaved={reload}
+        />
+      )}
     </main>
   );
 }
