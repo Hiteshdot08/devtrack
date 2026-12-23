@@ -6,6 +6,7 @@ import Login from './pages/Login';
 import Signup from './pages/Signup';
 import VerifyOtp from './pages/VerifyOtp';
 import Workspaces from './pages/Workspaces';
+import Projects from './pages/Projects';
 
 export default function App() {
   return (
@@ -20,6 +21,7 @@ export default function App() {
         </Route>
         <Route element={<ProtectedRoute />}>
           <Route path="/workspaces" element={<Workspaces />} />
+          <Route path="/workspaces/:workspaceId" element={<Projects />} />
         </Route>
       </Routes>
     </div>
