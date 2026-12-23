@@ -21,6 +21,7 @@ export default function Projects() {
   return (
     <main className="mx-auto max-w-2xl p-8">
       <h1 className="text-2xl font-bold">Projects</h1>
+      <Link to="members" className="text-blue-600">Manage members</Link>
       <ul className="mt-4 space-y-2">
         {data.map((project) => (
           <li key={project.id} className="rounded bg-white p-4 shadow">
