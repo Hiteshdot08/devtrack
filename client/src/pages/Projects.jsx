@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { api } from '../api/client';
 import AuthForm from '../components/AuthForm';
 import { useAuth } from '../context/useAuth';
@@ -25,7 +25,7 @@ export default function Projects() {
         {data.map((project) => (
           <li key={project.id} className="rounded bg-white p-4 shadow">
             <span className="mr-2 font-mono text-sm text-blue-600">{project.key}</span>
-            {project.name}
+            <Link to={`projects/${project.id}`} className="hover:underline">{project.name}</Link>
           </li>
         ))}
       </ul>

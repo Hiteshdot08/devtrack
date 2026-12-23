@@ -1,0 +1,134 @@
+import { useState } from 'react';
+import { DndContext, PointerSensor, useDraggable, useDroppable, useSensor, useSensors } from '@dnd-kit/core';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useParams } from 'react-router-dom';
+import { api } from '../api/client';
+import { useAuth } from '../context/useAuth';
+
+const COLUMNS = [
+  ['todo', 'To do'],
+  ['in_progress', 'In progress'],
+  ['in_review', 'In review'],
+  ['done', 'Done'],
+];
+
+const message = (err) => err.response?.data?.error?.message || 'Could not reach the server';
+
+function Card({ issue }) {
+  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: issue.id });
+  const style = transform ? { transform: `translate(${transform.x}px, ${transform.y}px)` } : undefined;
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      {...listeners}
+      {...attributes}
+      className={`cursor-grab touch-none rounded bg-white p-3 shadow ${isDragging ? 'relative z-10 opacity-80' : ''}`}
+    >
+      <p className="font-mono text-xs text-blue-600">{issue.project.key}-{issue.number}</p>
+      <p>{issue.title}</p>
+      <p className="mt-1 text-xs text-gray-500">{issue.priority}</p>
+    </div>
+  );
+}
+
+function Column({ status, label, issues }) {
+  const { setNodeRef, isOver } = useDroppable({ id: status });
+
+  return (
+    <section ref={setNodeRef} className={`min-h-64 rounded-lg p-3 ${isOver ? 'bg-blue-100' : 'bg-gray-200'}`}>
+      <h2 className="mb-3 font-semibold">{label} ({issues.length})</h2>
+      <div className="space-y-2">
+        {issues.map((issue) => <Card key={issue.id} issue={issue} />)}
+      </div>
+    </section>
+  );
+}
+
+export default function Board() {
+  const { workspaceId, projectId } = useParams();
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const [title, setTitle] = useState('');
+  const [notice, setNotice] = useState('');
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
+
+  const base = `/workspaces/${workspaceId}`;
+  const queryKey = ['issues', projectId, user.id];
+  const { data, isPending, error } = useQuery({
+    queryKey,
+    queryFn: async () => {
+      const all = [];
+      let cursor;
+      do {
+        const res = await api.get(`${base}/projects/${projectId}/issues`, { params: { limit: 100, cursor } });
+        all.push(...res.data.items);
+        cursor = res.data.nextCursor || undefined;
+      } while (cursor);
+      return all;
+    },
+  });
+
+  const reload = () => queryClient.invalidateQueries({ queryKey });
+
+  const addIssue = async (e) => {
+    e.preventDefault();
+    setNotice('');
+    try {
+      await api.post(`${base}/projects/${projectId}/issues`, { title });
+      setTitle('');
+      await reload();
+    } catch (err) {
+      setNotice(message(err));
+    }
+  };
+
+  const moveIssue = async ({ active, over }) => {
+    const issue = data.find((item) => item.id === active.id);
+    if (!over || !issue || issue.status === over.id) return;
+
+    setNotice('');
+    await queryClient.cancelQueries({ queryKey });
+    const previous = queryClient.getQueryData(queryKey);
+    queryClient.setQueryData(queryKey, (items) =>
+      items.map((item) =>
+        item.id === issue.id ? { ...item, status: over.id, version: item.version + 1 } : item
+      )
+    );
+    try {
+      await api.patch(`${base}/issues/${issue.id}/move`, { status: over.id, version: issue.version });
+    } catch (err) {
+      queryClient.setQueryData(queryKey, previous);
+      setNotice(message(err));
+    }
+    await reload();
+  };
+
+  if (isPending) return <p className="p-8 text-gray-500">Loading...</p>;
+  if (error) return <p className="p-8 text-red-600">{message(error)}</p>;
+
+  return (
+    <main className="p-6">
+      <form onSubmit={addIssue} className="mb-4 flex max-w-lg gap-2">
+        <input
+          required
+          maxLength={200}
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="New issue title"
+          className="flex-1 rounded border bg-white px-3 py-2"
+        />
+        <button className="cursor-pointer rounded bg-blue-600 px-4 text-white">Add</button>
+      </form>
+      {notice && <p className="mb-3 text-red-600">{notice}</p>}
+      <DndContext sensors={sensors} onDragEnd={moveIssue}>
+        <div className="grid gap-4 md:grid-cols-4">
+          {COLUMNS.map(([status, label]) => (
+            <Column key={status} status={status} label={label} issues={data.filter((i) => i.status === status)} />
+          ))}
+        </div>
+      </DndContext>
+    </main>
+  );
+}
