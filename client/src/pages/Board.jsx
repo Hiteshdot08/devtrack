@@ -68,7 +68,16 @@ export default function Board() {
   const [title, setTitle] = useState('');
   const [notice, setNotice] = useState('');
   const [openId, setOpenId] = useState(null);
+  const [filters, setFilters] = useState({ q: '', priority: '', assigneeId: '', labelId: '' });
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
+  const members = useQuery({
+    queryKey: ['members', workspaceId, user.id],
+    queryFn: async () => (await api.get('/workspaces/' + workspaceId + '/members')).data.members,
+  });
+  const labels = useQuery({
+    queryKey: ['labels', workspaceId, user.id],
+    queryFn: async () => (await api.get('/workspaces/' + workspaceId + '/labels')).data.labels,
+  });
 
   const base = `/workspaces/${workspaceId}`;
   const queryKey = ['issues', projectId, user.id];
@@ -124,6 +133,21 @@ export default function Board() {
   if (isPending) return <p className="p-8 text-gray-500">Loading...</p>;
   if (error) return <p className="p-8 text-red-600">{message(error)}</p>;
 
+  const needle = filters.q.trim().toLowerCase();
+  const visible = data.filter(
+    (i) =>
+      (!needle ||
+        i.title.toLowerCase().includes(needle) ||
+        (i.project.key + '-' + i.number).toLowerCase().includes(needle)) &&
+      (!filters.priority || i.priority === filters.priority) &&
+      (!filters.assigneeId ||
+        (filters.assigneeId === 'none' ? !i.assigneeId : i.assigneeId === filters.assigneeId)) &&
+      (!filters.labelId || i.labels?.some((l) => (l.label?.id ?? l.labelId) === filters.labelId))
+  );
+  const filtering = Object.values(filters).some(Boolean);
+  const setFilter = (name) => (e) => setFilters({ ...filters, [name]: e.target.value });
+  const box = 'rounded border bg-white px-3 py-2';
+
   return (
     <main className="p-6">
       <Link to="dashboard" className="mb-3 inline-block text-blue-600">View dashboard</Link>
@@ -138,11 +162,33 @@ export default function Board() {
         />
         <button className="cursor-pointer rounded bg-blue-600 px-4 text-white">Add</button>
       </form>
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <input type="search" aria-label="Search issues" placeholder="Search title or key" value={filters.q} onChange={setFilter('q')} className={box} />
+        <select aria-label="Filter by priority" value={filters.priority} onChange={setFilter('priority')} className={box}>
+          <option value="">Any priority</option>
+          {['low', 'medium', 'high', 'urgent'].map((p) => <option key={p}>{p}</option>)}
+        </select>
+        <select aria-label="Filter by assignee" value={filters.assigneeId} onChange={setFilter('assigneeId')} className={box}>
+          <option value="">Any assignee</option>
+          <option value="none">Unassigned</option>
+          {members.data?.map((m) => <option key={m.userId} value={m.userId}>{m.user.name}</option>)}
+        </select>
+        <select aria-label="Filter by label" value={filters.labelId} onChange={setFilter('labelId')} className={box}>
+          <option value="">Any label</option>
+          {labels.data?.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+        </select>
+        {filtering && (
+          <>
+            <span className="text-sm text-gray-600">Showing {visible.length} of {data.length}</span>
+            <button type="button" onClick={() => setFilters({ q: '', priority: '', assigneeId: '', labelId: '' })} className="cursor-pointer text-blue-600">Clear</button>
+          </>
+        )}
+      </div>
       {notice && <p className="mb-3 text-red-600">{notice}</p>}
       <DndContext sensors={sensors} onDragEnd={moveIssue}>
         <div className="grid gap-4 md:grid-cols-4">
           {COLUMNS.map(([status, label]) => (
-            <Column onOpen={setOpenId} key={status} status={status} label={label} issues={data.filter((i) => i.status === status)} />
+            <Column onOpen={setOpenId} key={status} status={status} label={label} issues={visible.filter((i) => i.status === status)} />
           ))}
         </div>
       </DndContext>
