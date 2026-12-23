@@ -2,6 +2,7 @@ require('dotenv').config();
 
 const http = require('http');
 const app = require('./app');
+const { initSocket } = require('./sockets');
 const { prisma, connectDB } = require('./config/db');
 
 const PORT = process.env.PORT || 5000;
@@ -10,6 +11,7 @@ async function start() {
   await connectDB();
 
   const server = http.createServer(app);
+  initSocket(server);
   server.listen(PORT, () => {
     console.log(`DevTrack API listening on port ${PORT}`);
   });

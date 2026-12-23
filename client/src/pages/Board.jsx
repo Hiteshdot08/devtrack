@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { useAuth } from '../context/useAuth';
+import useLiveUpdates from '../hooks/useLiveUpdates';
 import IssueModal from '../components/IssueModal';
 
 const COLUMNS = [
@@ -51,6 +52,7 @@ function Column({ status, label, issues, onOpen }) {
 export default function Board() {
   const { workspaceId, projectId } = useParams();
   const { user } = useAuth();
+  useLiveUpdates(workspaceId);
   const queryClient = useQueryClient();
   const [title, setTitle] = useState('');
   const [notice, setNotice] = useState('');

@@ -5,6 +5,7 @@ const morgan = require('morgan');
 const cookieParser = require('cookie-parser');
 
 const routes = require('./routes');
+const { broadcastChanges } = require('./sockets');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
@@ -23,6 +24,7 @@ if (process.env.NODE_ENV !== 'test') {
 }
 
 app.get('/health', (req, res) => res.json({ ok: true }));
+app.use('/api/workspaces/:workspaceId', broadcastChanges);
 app.use('/api', routes);
 
 app.use(notFound);
