@@ -8,6 +8,7 @@ import VerifyOtp from './pages/VerifyOtp';
 import Workspaces from './pages/Workspaces';
 import Projects from './pages/Projects';
 import Board from './pages/Board';
+import Dashboard from './pages/Dashboard';
 
 export default function App() {
   return (
@@ -24,6 +25,7 @@ export default function App() {
           <Route path="/workspaces" element={<Workspaces />} />
           <Route path="/workspaces/:workspaceId" element={<Projects />} />
           <Route path="/workspaces/:workspaceId/projects/:projectId" element={<Board />} />
+          <Route path="/workspaces/:workspaceId/projects/:projectId/dashboard" element={<Dashboard />} />
         </Route>
       </Routes>
     </div>

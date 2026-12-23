@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { DndContext, PointerSensor, useDraggable, useDroppable, useSensor, useSensors } from '@dnd-kit/core';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { useAuth } from '../context/useAuth';
 import useLiveUpdates from '../hooks/useLiveUpdates';
@@ -115,6 +115,7 @@ export default function Board() {
 
   return (
     <main className="p-6">
+      <Link to="dashboard" className="mb-3 inline-block text-blue-600">View dashboard</Link>
       <form onSubmit={addIssue} className="mb-4 flex max-w-lg gap-2">
         <input
           required
