@@ -3,6 +3,7 @@ import Navbar from './components/Navbar';
 import { GuestOnly, ProtectedRoute } from './components/RouteGuards';
 import Home from './pages/Home';
 import Login from './pages/Login';
+import ForgotPassword from './pages/ForgotPassword';
 import Signup from './pages/Signup';
 import VerifyOtp from './pages/VerifyOtp';
 import Workspaces from './pages/Workspaces';
@@ -19,6 +20,7 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route element={<GuestOnly />}>
           <Route path="/login" element={<Login />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/verify-otp" element={<VerifyOtp />} />
         </Route>

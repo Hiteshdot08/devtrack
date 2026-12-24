@@ -60,4 +60,10 @@ async function sendInviteEmail(email, workspaceName, link) {
   await send({ to: email, subject: `Invitation to ${workspaceName} on DevTrack`, text, html });
 }
 
-module.exports = { sendVerificationEmail, sendInviteEmail };
+async function sendPasswordResetEmail(email, code) {
+  const text = `Your DevTrack password reset code is ${code}. It expires in ${OTP_EXPIRY_MINUTES} minutes. If you did not ask for this, ignore this email.`;
+  const html = `<p>Your DevTrack password reset code is:</p><h2 style="letter-spacing:4px">${code}</h2><p>It expires in ${OTP_EXPIRY_MINUTES} minutes. If you did not ask for this, ignore this email.</p>`;
+  await send({ to: email, subject: 'Reset your DevTrack password', text, html });
+}
+
+module.exports = { sendVerificationEmail, sendInviteEmail, sendPasswordResetEmail };

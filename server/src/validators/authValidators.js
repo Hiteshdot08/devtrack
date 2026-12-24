@@ -33,4 +33,13 @@ const refreshSchema = {
   }),
 };
 
-module.exports = { signupSchema, verifySignupSchema, loginSchema, refreshSchema };
+const forgotPasswordSchema = { body: z.object({ email }) };
+
+const resetPasswordSchema = {
+  body: verifySignupSchema.body.extend({ password: signupSchema.body.shape.password }),
+};
+
+module.exports = {
+  signupSchema, verifySignupSchema, loginSchema, refreshSchema,
+  forgotPasswordSchema, resetPasswordSchema,
+};

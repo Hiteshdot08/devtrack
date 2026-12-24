@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import PasswordInput from './PasswordInput';
 
 export default function AuthForm({ title, fields, submitLabel, onSubmit, initial = {}, children }) {
   const [values, setValues] = useState(initial);
@@ -12,7 +13,7 @@ export default function AuthForm({ title, fields, submitLabel, onSubmit, initial
     try {
       await onSubmit(values);
     } catch (err) {
-      setError(err.response?.data?.error?.message || 'Could not reach the server');
+      setError(err.response?.data?.error?.message || err.userMessage || 'Could not reach the server');
     } finally {
       setBusy(false);
     }
@@ -21,10 +22,12 @@ export default function AuthForm({ title, fields, submitLabel, onSubmit, initial
   return (
     <form onSubmit={handleSubmit} className="mx-auto mt-12 max-w-sm space-y-4 rounded-lg bg-white p-6 shadow">
       <h1 className="text-2xl font-bold">{title}</h1>
-      {fields.map(({ name, label, ...input }) => (
+      {fields.map(({ name, label, ...input }) => {
+        const Input = input.type === 'password' ? PasswordInput : 'input';
+        return (
         <label key={name} className="block">
           <span className="text-sm font-medium">{label}</span>
-          <input
+          <Input
             {...input}
             required
             value={values[name] || ''}
@@ -32,7 +35,8 @@ export default function AuthForm({ title, fields, submitLabel, onSubmit, initial
             className="mt-1 w-full rounded border px-3 py-2"
           />
         </label>
-      ))}
+        );
+      })}
       {error && <p className="text-sm text-red-600">{error}</p>}
       <button disabled={busy} className="w-full cursor-pointer rounded bg-blue-600 py-2 text-white disabled:opacity-50">
         {busy ? 'Please wait...' : submitLabel}
