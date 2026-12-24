@@ -82,7 +82,7 @@ export default function Members() {
       </ul>
 
       {canManage && (
-        <form onSubmit={add} className="mt-6 flex gap-2">
+        <form onSubmit={add} className="flex-wrap mt-6 flex gap-2">
           <input
             type="email"
             required
