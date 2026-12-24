@@ -1,7 +1,39 @@
 const { transporter } = require('../config/mailer');
 const { OTP_EXPIRY_MINUTES } = require('../config/constants');
 
+// HTTPS API, because Render's free tier blocks SMTP ports
+async function sendWithBrevo({ to, subject, text, html }) {
+  const from = process.env.FROM_EMAIL || '';
+  const match = /^(.*)<(.+)>$/.exec(from);
+  const sender = match
+    ? { name: match[1].trim(), email: match[2].trim() }
+    : { name: 'DevTrack', email: from };
+
+  const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: {
+      'api-key': process.env.BREVO_API_KEY,
+      'Content-Type': 'application/json',
+      accept: 'application/json',
+    },
+    body: JSON.stringify({
+      sender,
+      to: [{ email: to }],
+      subject,
+      textContent: text,
+      htmlContent: html,
+    }),
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!res.ok) throw new Error(`Brevo error ${res.status}: ${await res.text()}`);
+}
+
 async function send({ to, subject, text, html }) {
+  if (process.env.BREVO_API_KEY) {
+    await sendWithBrevo({ to, subject, text, html });
+    return;
+  }
+
   if (!process.env.SMTP_HOST) {
     console.log(`\n[DEV MAIL] To: ${to}\nSubject: ${subject}\n${text}\n`);
     return;
