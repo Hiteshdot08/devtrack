@@ -3,6 +3,7 @@ import Navbar from './components/Navbar';
 import { GuestOnly, ProtectedRoute } from './components/RouteGuards';
 import Home from './pages/Home';
 import Login from './pages/Login';
+import NotFound from './pages/NotFound';
 import ForgotPassword from './pages/ForgotPassword';
 import Signup from './pages/Signup';
 import VerifyOtp from './pages/VerifyOtp';
@@ -31,6 +32,7 @@ export default function App() {
           <Route path="/workspaces/:workspaceId/projects/:projectId" element={<Board />} />
           <Route path="/workspaces/:workspaceId/projects/:projectId/dashboard" element={<Dashboard />} />
         </Route>
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </div>
   );

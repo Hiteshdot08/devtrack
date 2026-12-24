@@ -18,6 +18,9 @@ export default function Login() {
         onSubmit={({ email, password }) => login(email, password)}
       >
         <Link to="/forgot-password" className="block text-center text-sm text-blue-600">Forgot password?</Link>
+        <p className="text-center text-sm text-gray-600">
+          New here? <Link to="/signup" className="ml-2 text-blue-600">Sign up</Link>
+        </p>
       </AuthForm>
     </>
   );
