@@ -11,6 +11,12 @@ const ISSUE_INCLUDE = {
   project: { select: { id: true, key: true } },
 };
 
+// The board only needs labels and the project key, so skip assignee and reporter
+const BOARD_INCLUDE = {
+  labels: { include: { label: true } },
+  project: { select: { id: true, key: true } },
+};
+
 async function findIssueOrThrow(client, workspaceId, issueId) {
   const issue = await client.issue.findFirst({
     where: { id: issueId, workspaceId },
@@ -190,7 +196,7 @@ async function listIssues(workspaceId, projectId, filters = {}, query = {}) {
     orderBy: [{ number: 'asc' }, { id: 'asc' }],
     take: take + 1,
     ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-    include: ISSUE_INCLUDE,
+    include: BOARD_INCLUDE,
   });
 
   const hasMore = rows.length > take;
