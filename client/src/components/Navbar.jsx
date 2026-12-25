@@ -13,7 +13,8 @@ export default function Navbar() {
           {user ? (
             <>
               <NotificationBell />
-              <span>{user.name}</span>
+              <Link to="/my-issues" className="text-blue-600">My Issues</Link>
+              <span className="hidden sm:inline">{user.name}</span>
               <button onClick={logout} className="cursor-pointer text-blue-600">Logout</button>
             </>
           ) : (

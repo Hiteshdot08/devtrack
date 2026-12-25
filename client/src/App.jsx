@@ -12,6 +12,7 @@ import Projects from './pages/Projects';
 import Board from './pages/Board';
 import Members from './pages/Members';
 import Dashboard from './pages/Dashboard';
+import MyIssues from './pages/MyIssues';
 
 export default function App() {
   return (
@@ -27,6 +28,7 @@ export default function App() {
         </Route>
         <Route element={<ProtectedRoute />}>
           <Route path="/workspaces" element={<Workspaces />} />
+          <Route path="/my-issues" element={<MyIssues />} />
           <Route path="/workspaces/:workspaceId" element={<Projects />} />
           <Route path="/workspaces/:workspaceId/members" element={<Members />} />
           <Route path="/workspaces/:workspaceId/projects/:projectId" element={<Board />} />

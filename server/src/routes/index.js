@@ -10,11 +10,14 @@ const activityRoutes = require('./activityRoutes');
 const analyticsRoutes = require('./analyticsRoutes');
 const notificationRoutes = require('./notificationRoutes');
 
+const meRoutes = require('./meRoutes');
+
 const router = express.Router();
 
 router.get('/health', (req, res) => res.json({ ok: true }));
 
 router.use('/auth', authRoutes);
+router.use('/me', meRoutes);
 router.use('/notifications', notificationRoutes);
 router.use('/workspaces', workspaceRoutes);
 router.use('/workspaces/:workspaceId/projects', projectRoutes);
