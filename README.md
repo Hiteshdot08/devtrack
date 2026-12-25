@@ -17,6 +17,7 @@ Verification emails may land in spam.
 - Drag and drop Kanban board that updates live across users
 - Version conflict detection when two people edit the same issue
 - Activity history, comments, search, filters and a progress dashboard
+- In-app notifications (a live bell) when you are assigned an issue or someone comments on yours
 
 ## Tech stack
 
@@ -33,7 +34,31 @@ flowchart LR
   API -->|HTTPS| Mail[Brevo email]
 ~~~
 
+## Database
+
+~~~mermaid
+erDiagram
+  USER ||--o{ WORKSPACE_MEMBER : joins
+  WORKSPACE ||--o{ WORKSPACE_MEMBER : has
+  WORKSPACE ||--o{ PROJECT : contains
+  PROJECT ||--o{ ISSUE : contains
+  WORKSPACE ||--o{ LABEL : has
+  ISSUE ||--o{ ISSUE_LABEL : tagged
+  LABEL ||--o{ ISSUE_LABEL : tags
+  ISSUE ||--o{ COMMENT : has
+  ISSUE ||--o{ ACTIVITY_LOG : records
+  USER ||--o{ NOTIFICATION : receives
+  USER ||--o{ ISSUE : "assigned or reported"
+~~~
+
+Issues, comments, labels, activity rows and notifications all carry `workspaceId`,
+so scoping a query is a single WHERE clause that an index can serve.
+
 ## Design decisions
+
+- **PostgreSQL over MongoDB:** the data is relational (workspaces, members, issues,
+  labels) and needs transactions, foreign keys and unique constraints, for example
+  the per-project issue numbers and the atomic activity log.
 
 - **Workspace isolation:** every query is scoped by workspace. Outsiders get 404,
   so they cannot tell that a workspace exists.
