@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
+import NotificationBell from './NotificationBell';
 
 export default function Navbar() {
   const { user, loading, logout } = useAuth();
@@ -11,6 +12,7 @@ export default function Navbar() {
         <div className="flex items-center gap-4">
           {user ? (
             <>
+              <NotificationBell />
               <span>{user.name}</span>
               <button onClick={logout} className="cursor-pointer text-blue-600">Logout</button>
             </>

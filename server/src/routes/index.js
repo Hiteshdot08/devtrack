@@ -8,12 +8,14 @@ const commentRoutes = require('./commentRoutes');
 const labelRoutes = require('./labelRoutes');
 const activityRoutes = require('./activityRoutes');
 const analyticsRoutes = require('./analyticsRoutes');
+const notificationRoutes = require('./notificationRoutes');
 
 const router = express.Router();
 
 router.get('/health', (req, res) => res.json({ ok: true }));
 
 router.use('/auth', authRoutes);
+router.use('/notifications', notificationRoutes);
 router.use('/workspaces', workspaceRoutes);
 router.use('/workspaces/:workspaceId/projects', projectRoutes);
 router.use('/workspaces/:workspaceId', issueRoutes);

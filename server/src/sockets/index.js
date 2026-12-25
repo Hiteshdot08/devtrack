@@ -17,6 +17,7 @@ function initSocket(server) {
   });
 
   io.on('connection', (socket) => {
+    socket.join(`user:${socket.userId}`);
     socket.on('join_workspace', async (workspaceId) => {
       try {
         const member = await prisma.workspaceMember.findFirst({
@@ -41,4 +42,8 @@ function broadcastChanges(req, res, next) {
   next();
 }
 
-module.exports = { initSocket, broadcastChanges };
+function emitToUser(userId, event, payload) {
+  io?.to(`user:${userId}`).emit(event, payload);
+}
+
+module.exports = { initSocket, broadcastChanges, emitToUser };

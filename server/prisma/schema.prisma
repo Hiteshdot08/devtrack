@@ -46,6 +46,8 @@ model User {
   comments          Comment[]
   activityLogs      ActivityLog[]
 
+  notifications Notification[]
+
   @@map("users")
 }
 
@@ -94,6 +96,8 @@ model Workspace {
   labels       Label[]
   comments     Comment[]
   activityLogs ActivityLog[]
+
+  notifications Notification[]
 
   @@map("workspaces")
 }
@@ -166,13 +170,14 @@ model Issue {
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
 
-  workspace    Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  project      Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  assignee     User?         @relation("IssueAssignee", fields: [assigneeId], references: [id], onDelete: Restrict)
-  reporter     User          @relation("IssueReporter", fields: [reporterId], references: [id], onDelete: Restrict)
-  labels       IssueLabel[]
-  comments     Comment[]
-  activityLogs ActivityLog[]
+  workspace     Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  project       Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  assignee      User?          @relation("IssueAssignee", fields: [assigneeId], references: [id], onDelete: Restrict)
+  reporter      User           @relation("IssueReporter", fields: [reporterId], references: [id], onDelete: Restrict)
+  labels        IssueLabel[]
+  comments      Comment[]
+  activityLogs  ActivityLog[]
+  notifications Notification[]
 
   @@unique([projectId, number])
   @@index([workspaceId, projectId, status])
@@ -242,4 +247,22 @@ model ActivityLog {
   @@index([workspaceId, createdAt])
   @@index([issueId, createdAt])
   @@map("activity_logs")
+}
+
+model Notification {
+  id          String    @id @default(uuid())
+  userId      String
+  workspaceId String
+  issueId     String?
+  type        String
+  message     String
+  readAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  issue     Issue?    @relation(fields: [issueId], references: [id], onDelete: SetNull)
+
+  @@index([userId, readAt, createdAt])
+  @@map("notifications")
 }

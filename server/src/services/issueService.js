@@ -2,6 +2,7 @@ const { prisma } = require('../config/db');
 const ApiError = require('../utils/apiError');
 const { parsePagination } = require('../utils/pagination');
 const { logActivity, diffIssue } = require('./activityService');
+const { notifyAssigned } = require('./notificationService');
 
 const ISSUE_INCLUDE = {
   labels: { include: { label: true } },
@@ -72,7 +73,7 @@ async function createIssueOnce(workspaceId, projectId, actorId, data) {
   });
 }
 
-async function createIssue(workspaceId, projectId, actorId, data) {
+async function createIssueWithRetry(workspaceId, projectId, actorId, data) {
   try {
     return await createIssueOnce(workspaceId, projectId, actorId, data);
   } catch (err) {
@@ -128,10 +129,12 @@ async function updateIssue(workspaceId, issueId, actorId, data, expectedVersion)
         newValue: change.newValue,
       });
     }
-    return { issue: after };
+    const newAssignee = after.assigneeId !== before.assigneeId ? after.assigneeId : null;
+    return { issue: after, newAssignee };
   });
 
   if (result.conflict) throw await versionConflict(workspaceId, issueId);
+  await notifyAssigned(workspaceId, issueId, actorId, result.newAssignee);
   return result.issue;
 }
 
@@ -193,6 +196,12 @@ async function listIssues(workspaceId, projectId, filters = {}, query = {}) {
   const hasMore = rows.length > take;
   const items = hasMore ? rows.slice(0, take) : rows;
   return { items, nextCursor: hasMore ? items[items.length - 1].id : null };
+}
+
+async function createIssue(workspaceId, projectId, actorId, data) {
+  const issue = await createIssueWithRetry(workspaceId, projectId, actorId, data);
+  await notifyAssigned(workspaceId, issue.id, actorId, issue.assigneeId);
+  return issue;
 }
 
 module.exports = {

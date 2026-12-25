@@ -2,6 +2,7 @@ const { prisma } = require('../config/db');
 const ApiError = require('../utils/apiError');
 const { parsePagination } = require('../utils/pagination');
 const { logActivity } = require('./activityService');
+const { notifyComment } = require('./notificationService');
 const { ROLE_RANK } = require('../config/constants');
 
 const AUTHOR_SELECT = { select: { id: true, name: true } };
@@ -30,7 +31,7 @@ async function listComments(workspaceId, issueId, query = {}) {
   return { items, nextCursor: hasMore ? items[items.length - 1].id : null };
 }
 
-async function addComment(workspaceId, issueId, actorId, body) {
+async function addCommentInner(workspaceId, issueId, actorId, body) {
   return prisma.$transaction(async (tx) => {
     const issue = await tx.issue.findFirst({ where: { id: issueId, workspaceId }, select: { id: true } });
     if (!issue) throw new ApiError(404, 'Issue not found', 'NOT_FOUND');
@@ -94,6 +95,12 @@ async function deleteComment(workspaceId, commentId, actorId, actorRole) {
     });
     return { id: commentId };
   });
+}
+
+async function addComment(workspaceId, issueId, actorId, body) {
+  const comment = await addCommentInner(workspaceId, issueId, actorId, body);
+  await notifyComment(workspaceId, issueId, actorId);
+  return comment;
 }
 
 module.exports = { listComments, addComment, editComment, deleteComment };
