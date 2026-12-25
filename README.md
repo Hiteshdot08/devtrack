@@ -89,6 +89,24 @@ EXPLAIN ANALYZE with 10,000 issues in one project:
 - Status count: 19.7 ms, using a sequential scan, because almost every row belongs
   to that project.
 
+## Performance
+
+Measured on a laptop with the API and PostgreSQL running locally.
+
+Load test of the board endpoint (autocannon, 20 connections, 15 s, 30 issues).
+The fix was to stop loading assignee and reporter, which the board does not use.
+
+| | Before | After |
+|---|---|---|
+| Requests per second | 71 | 97 |
+| Median latency | 276 ms | 192 ms |
+
+EXPLAIN ANALYZE with 10,000 issues in one project:
+
+- Filtered board query (100 rows): 0.96 ms, using the (projectId, number) index.
+- Status count: 19.7 ms, using a sequential scan, because almost every row belongs
+  to that project.
+
 ## Run locally
 
 You need Node 20+ and Docker.
