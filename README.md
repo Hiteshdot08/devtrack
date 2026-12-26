@@ -17,6 +17,8 @@ Verification emails may land in spam.
 - Drag and drop Kanban board that updates live across users
 - Version conflict detection when two people edit the same issue
 - Activity history, comments, search, filters and a progress dashboard
+- My Issues page across all workspaces
+- Overdue and due-soon colours, a due date filter and an overdue count
 - In-app notifications (a live bell) when you are assigned an issue or someone comments on yours
 
 ## Tech stack
@@ -55,6 +57,11 @@ Issues, comments, labels, activity rows and notifications all carry `workspaceId
 so scoping a query is a single WHERE clause that an index can serve.
 
 ## Design decisions
+
+- **Optimistic over pessimistic locking:** two people rarely edit the same issue at
+  once, so nothing is locked while someone is typing. A stale save is rejected instead.
+- **workspaceId on team data:** a query can be limited to one team without long joins,
+  which keeps permission checks simple.
 
 - **PostgreSQL over MongoDB:** the data is relational (workspaces, members, issues,
   labels) and needs transactions, foreign keys and unique constraints, for example
