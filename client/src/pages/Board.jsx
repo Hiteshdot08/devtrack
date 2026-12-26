@@ -1,5 +1,5 @@
 import PageError from '../components/PageError';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { DndContext, PointerSensor, useDraggable, useDroppable, useSensor, useSensors } from '@dnd-kit/core';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
@@ -79,6 +79,23 @@ export default function Board() {
   const [title, setTitle] = useState('');
   const [notice, setNotice] = useState('');
   const [openId, setOpenId] = useState(null);
+  useEffect(() => {
+    const targets = { c: 'input[placeholder^="New issue title"]', '/': 'input[aria-label="Search issues"]' };
+    const onKey = (e) => {
+      if (!targets[e.key] || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.target.closest('input, textarea, select')) return;
+      const el = document.querySelector(targets[e.key]);
+      if (!el) return;
+      // do nothing while a pop-up is covering the box
+      const box = el.getBoundingClientRect();
+      if (document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) !== el) return;
+      e.preventDefault();
+      el.focus();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   const [filters, setFilters] = useState({ q: '', priority: '', assigneeId: '', labelId: '', due: '' });
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
   const members = useQuery({
@@ -170,13 +187,13 @@ export default function Board() {
           maxLength={200}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="New issue title"
+          placeholder="New issue title (press c)"
           className="flex-1 rounded border bg-white px-3 py-2"
         />
         <button className="cursor-pointer rounded bg-blue-600 px-4 text-white">Add</button>
       </form>
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <input type="search" aria-label="Search issues" placeholder="Search title or key" value={filters.q} onChange={setFilter('q')} className={box} />
+        <input type="search" aria-label="Search issues" placeholder="Search title or key (/)" value={filters.q} onChange={setFilter('q')} className={box} />
         <select aria-label="Filter by priority" value={filters.priority} onChange={setFilter('priority')} className={box}>
           <option value="">Any priority</option>
           {['low', 'medium', 'high', 'urgent'].map((p) => <option key={p}>{p}</option>)}
