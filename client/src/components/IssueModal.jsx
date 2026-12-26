@@ -12,6 +12,7 @@ const toForm = (issue) => ({
   description: issue.description || '',
   priority: issue.priority,
   assigneeId: issue.assigneeId || '',
+  blockedById: issue.blockedById || '',
   dueDate: issue.dueDate?.slice(0, 10) || '',
   points: issue.points ?? '',
   labelIds: (issue.labels || []).map((l) => l.label?.id ?? l.labelId ?? l.id).sort(),
@@ -19,7 +20,7 @@ const toForm = (issue) => ({
 
 const toApi = (name, value) => {
   if (name === 'points') return value === '' ? null : Number(value);
-  if (['description', 'assigneeId', 'dueDate'].includes(name)) return value || null;
+  if (['description', 'assigneeId', 'blockedById', 'dueDate'].includes(name)) return value || null;
   return value;
 };
 
@@ -60,12 +61,22 @@ export default function IssueModal({ workspaceId, issue, onClose, onSaved }) {
     queryFn: async () => (await api.get(`${url}/activity`)).data.items,
   });
 
+  const others = useQuery({
+    queryKey: ['blockers', issue.projectId, user.id],
+    queryFn: async () =>
+      (await api.get(`${base}/projects/${issue.projectId}/issues?limit=100`)).data.items.filter((i) => i.id !== issue.id),
+  });
+
   const myRole = members.data?.find((m) => m.userId === user.id)?.role;
   const isAdmin = myRole === 'owner' || myRole === 'admin';
   const set = (name) => (e) => setForm({ ...form, [name]: e.target.value });
   const nameOf = (id) => members.data?.find((m) => m.userId === id)?.user.name || id;
   const show = (name, value) => {
     if (name === 'assigneeId') return nameOf(value) || 'Unassigned';
+    if (name === 'blockedById') {
+      const found = others.data?.find((i) => i.id === value);
+      return found ? `${found.project.key}-${found.number}` : '(nothing)';
+    }
     if (name === 'labelIds') {
       return value.map((id) => labels.data?.find((l) => l.id === id)?.name).join(', ') || '(none)';
     }
@@ -187,6 +198,12 @@ export default function IssueModal({ workspaceId, issue, onClose, onSaved }) {
               <input type="number" min={0} max={100} step={1} value={form.points} onChange={set('points')} className={field} />
             </label>
           </div>
+          <label className="block">Blocked by
+            <select value={form.blockedById} onChange={set('blockedById')} className={field}>
+              <option value="">Nothing</option>
+              {others.data?.map((i) => <option key={i.id} value={i.id}>{i.project.key}-{i.number} {i.title}</option>)}
+            </select>
+          </label>
           <div>
             <p>Labels</p>
             <div className="mt-1 flex flex-wrap gap-3">
@@ -264,7 +281,7 @@ export default function IssueModal({ workspaceId, issue, onClose, onSaved }) {
           {activity.data?.map((row) => (
             <p key={row.id} className="mt-1 text-sm text-gray-600">
               {row.actor.name}: {row.action.replaceAll('_', ' ')}
-              {row.field && ` (${row.field})`}
+              {row.field && ` (${row.field === 'blockedById' ? 'blocked by' : row.field})`}
             </p>
           ))}
         </section>

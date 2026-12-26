@@ -19,6 +19,8 @@ Verification emails may land in spam.
 - Activity history, comments, search, filters and a progress dashboard
 - My Issues page across all workspaces
 - Overdue and due-soon colours, a due date filter and an overdue count
+- "Blocked by" links: a task cannot be done before its blocker
+- One-click demo login and keyboard shortcuts (c, /)
 - In-app notifications (a live bell) when you are assigned an issue or someone comments on yours
 
 ## Tech stack

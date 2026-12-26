@@ -42,6 +42,7 @@ function Card({ issue, onOpen }) {
     >
       <p className="font-mono text-xs text-blue-600">{issue.project.key}-{issue.number}</p>
       <p>{issue.title}</p>
+      {issue.blocked && <p className="text-xs font-semibold text-red-600">Blocked</p>}
       <p className="mt-1 text-xs text-gray-500">{issue.priority}</p>
       {issue.dueDate && (
         <p className={`text-xs ${dueColor(issue)}`}>
@@ -162,6 +163,7 @@ export default function Board() {
   if (error) return <PageError message={message(error)} />;
 
   const needle = filters.q.trim().toLowerCase();
+  const openIds = new Set(data.filter((i) => i.status !== 'done').map((i) => i.id));
   const visible = data.filter(
     (i) =>
       (!needle ||
@@ -224,7 +226,7 @@ export default function Board() {
       <DndContext sensors={sensors} onDragEnd={moveIssue}>
         <div className="grid gap-4 md:grid-cols-4">
           {COLUMNS.map(([status, label]) => (
-            <Column onOpen={setOpenId} key={status} status={status} label={label} issues={visible.filter((i) => i.status === status)} />
+            <Column onOpen={setOpenId} key={status} status={status} label={label} issues={visible.filter((i) => i.status === status).map((i) => ({ ...i, blocked: i.status !== 'done' && openIds.has(i.blockedById) }))} />
           ))}
         </div>
       </DndContext>

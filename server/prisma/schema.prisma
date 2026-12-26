@@ -179,6 +179,10 @@ model Issue {
   activityLogs  ActivityLog[]
   notifications Notification[]
 
+  blockedById String?
+  blockedBy   Issue?  @relation("IssueBlocker", fields: [blockedById], references: [id], onDelete: SetNull)
+  blocks      Issue[] @relation("IssueBlocker")
+
   @@unique([projectId, number])
   @@index([workspaceId, projectId, status])
   @@index([assigneeId, status])

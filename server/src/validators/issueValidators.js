@@ -28,6 +28,7 @@ const updateIssueSchema = {
     dueDate: dueDate.nullable().optional(),
     points: z.number().int().min(0).max(100).nullable().optional(),
     labelIds: z.array(z.uuid()).max(20).optional(),
+    blockedById: z.uuid().nullable().optional(),
     version: z.number().int().min(1),
   }),
 };

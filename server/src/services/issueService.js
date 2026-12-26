@@ -97,6 +97,30 @@ async function versionConflict(workspaceId, issueId) {
   return err;
 }
 
+async function checkBlocker(tx, before, fields) {
+  const changed = fields.blockedById !== undefined && fields.blockedById !== before.blockedById;
+  const blockerId = fields.blockedById === undefined ? before.blockedById : fields.blockedById;
+  if (!blockerId) return;
+
+  const where = { workspaceId: before.workspaceId, projectId: before.projectId };
+  const blocker = await tx.issue.findFirst({ where: { ...where, id: blockerId } });
+  if (changed) {
+    if (!blocker || blocker.archivedAt) {
+      throw new ApiError(400, 'Blocking issue must be in the same project', 'INVALID_BLOCKER');
+    }
+    for (let next = blocker; next; ) {
+      if (next.id === before.id) throw new ApiError(400, 'These issues would block each other', 'BLOCKER_CYCLE');
+      next = next.blockedById && (await tx.issue.findFirst({ where: { ...where, id: next.blockedById } }));
+    }
+  }
+
+  const status = fields.status ?? before.status;
+  const needsCheck = status === 'done' && (before.status !== 'done' || changed);
+  if (needsCheck && blocker && !blocker.archivedAt && blocker.status !== 'done') {
+    throw new ApiError(409, `Blocked by #${blocker.number}. Finish that issue first.`, 'ISSUE_BLOCKED');
+  }
+}
+
 async function updateIssue(workspaceId, issueId, actorId, data, expectedVersion) {
   const { labelIds, version, ...fields } = data;
 
@@ -108,6 +132,7 @@ async function updateIssue(workspaceId, issueId, actorId, data, expectedVersion)
       await assertAssigneeInWorkspace(tx, workspaceId, fields.assigneeId);
     }
     await assertLabelsInWorkspace(tx, workspaceId, labelIds);
+    await checkBlocker(tx, before, fields);
 
     const updated = await tx.issue.updateMany({
       where: { id: issueId, workspaceId, version: expectedVersion },
@@ -124,7 +149,8 @@ async function updateIssue(workspaceId, issueId, actorId, data, expectedVersion)
 
     const after = await findIssueOrThrow(tx, workspaceId, issueId);
 
-    for (const change of diffIssue(before, after)) {
+    const changes = diffIssue(before, after);
+    for (const change of changes) {
       await logActivity(tx, {
         workspaceId,
         issueId,
@@ -134,6 +160,9 @@ async function updateIssue(workspaceId, issueId, actorId, data, expectedVersion)
         oldValue: change.oldValue,
         newValue: change.newValue,
       });
+    }
+    if (before.blockedById !== after.blockedById && !changes.some((c) => c.field === 'blockedById')) {
+      await logActivity(tx, { workspaceId, issueId, actorId, action: 'issue_updated', field: 'blockedById', oldValue: before.blockedById, newValue: after.blockedById });
     }
     const newAssignee = after.assigneeId !== before.assigneeId ? after.assigneeId : null;
     return { issue: after, newAssignee };
