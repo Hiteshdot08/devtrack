@@ -17,7 +17,7 @@ test('a project with 0 issues returns 0 percent and no divide-by-zero', async ()
   const { workspace, project } = await createTeam(user);
 
   const progress = await progressService.getProjectProgress(workspace.id, project.id);
-  expect(progress).toEqual({ total: 0, done: 0, percent: 0, points: null });
+  expect(progress).toEqual({ total: 0, done: 0, overdue: 0, percent: 0, points: null });
 });
 
 test('archived issues are excluded and points-based percent is correct', async () => {

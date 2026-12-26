@@ -19,13 +19,16 @@ async function getProjectProgress(workspaceId, projectId) {
 
   const base = { workspaceId, projectId, archivedAt: null };
 
-  const [total, done, allPoints, donePoints] = await Promise.all([
+  // Due dates are stored as midnight UTC, so "due today" is not overdue yet
+  const today = new Date(new Date().toISOString().slice(0, 10));
+
+  const [total, done, allPoints, donePoints, overdue] = await Promise.all([
     prisma.issue.count({ where: base }),
     prisma.issue.count({ where: { ...base, status: 'done' } }),
     prisma.issue.aggregate({ where: base, _sum: { points: true } }),
     prisma.issue.aggregate({ where: { ...base, status: 'done' }, _sum: { points: true } }),
+    prisma.issue.count({ where: { ...base, status: { not: 'done' }, dueDate: { lt: today } } }),
   ]);
-
   const totalPoints = allPoints._sum.points || 0;
   const doneTotalPoints = donePoints._sum.points || 0;
   const usesPoints = totalPoints > 0;
@@ -33,6 +36,7 @@ async function getProjectProgress(workspaceId, projectId) {
   return {
     total,
     done,
+    overdue,
     percent: percent(done, total),
     points: usesPoints
       ? { total: totalPoints, done: doneTotalPoints, percent: percent(doneTotalPoints, totalPoints) }

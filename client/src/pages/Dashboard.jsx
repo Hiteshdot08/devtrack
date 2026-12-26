@@ -77,6 +77,7 @@ export default function Dashboard() {
           <div className="h-3 rounded bg-blue-600" style={{ width: `${progress.percent}%` }} />
         </div>
         <p className="text-sm text-gray-600">{progress.done} of {progress.total} issues done</p>
+        <p className={`text-sm ${progress.overdue ? 'text-red-600' : 'text-gray-600'}`}>{progress.overdue} overdue</p>
       </Panel>
       <div className="grid gap-4 md:grid-cols-2">
         <Panel title="Issues by status">
