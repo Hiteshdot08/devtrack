@@ -79,7 +79,7 @@ export default function Board() {
   const [title, setTitle] = useState('');
   const [notice, setNotice] = useState('');
   const [openId, setOpenId] = useState(null);
-  const [filters, setFilters] = useState({ q: '', priority: '', assigneeId: '', labelId: '' });
+  const [filters, setFilters] = useState({ q: '', priority: '', assigneeId: '', labelId: '', due: '' });
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
   const members = useQuery({
     queryKey: ['members', workspaceId, user.id],
@@ -150,6 +150,8 @@ export default function Board() {
       (!needle ||
         i.title.toLowerCase().includes(needle) ||
         (i.project.key + '-' + i.number).toLowerCase().includes(needle)) &&
+      (!filters.due ||
+        (filters.due === 'none' ? !i.dueDate : Boolean(i.dueDate) && dueColor(i) === filters.due)) &&
       (!filters.priority || i.priority === filters.priority) &&
       (!filters.assigneeId ||
         (filters.assigneeId === 'none' ? !i.assigneeId : i.assigneeId === filters.assigneeId)) &&
@@ -188,10 +190,16 @@ export default function Board() {
           <option value="">Any label</option>
           {labels.data?.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
         </select>
+        <select aria-label="Filter by due date" value={filters.due} onChange={setFilter('due')} className={box}>
+          <option value="">Any due date</option>
+          <option value="text-red-600">Overdue</option>
+          <option value="text-amber-600">Due soon</option>
+          <option value="none">No due date</option>
+        </select>
         {filtering && (
           <>
             <span className="text-sm text-gray-600">Showing {visible.length} of {data.length}</span>
-            <button type="button" onClick={() => setFilters({ q: '', priority: '', assigneeId: '', labelId: '' })} className="cursor-pointer text-blue-600">Clear</button>
+            <button type="button" onClick={() => setFilters({ q: '', priority: '', assigneeId: '', labelId: '', due: '' })} className="cursor-pointer text-blue-600">Clear</button>
           </>
         )}
       </div>
