@@ -1,3 +1,4 @@
+import PageError from '../components/PageError';
 import { useState } from 'react';
 import { DndContext, PointerSensor, useDraggable, useDroppable, useSensor, useSensors } from '@dnd-kit/core';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -141,7 +142,7 @@ export default function Board() {
   };
 
   if (isPending) return <p className="p-8 text-gray-500">Loading...</p>;
-  if (error) return <p className="p-8 text-red-600">{message(error)}</p>;
+  if (error) return <PageError message={message(error)} />;
 
   const needle = filters.q.trim().toLowerCase();
   const visible = data.filter(

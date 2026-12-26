@@ -1,3 +1,4 @@
+import PageError from '../components/PageError';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api/client';
@@ -16,7 +17,7 @@ export default function Projects() {
   });
 
   if (isPending) return <p className="p-8 text-gray-500">Loading...</p>;
-  if (error) return <p className="p-8 text-red-600">Workspace not found</p>;
+  if (error) return <PageError message="Workspace not found" />;
 
   return (
     <main className="mx-auto max-w-2xl p-8">
