@@ -7,6 +7,16 @@ import { useAuth } from '../context/useAuth';
 import useLiveUpdates from '../hooks/useLiveUpdates';
 import IssueModal from '../components/IssueModal';
 
+// Red when overdue, amber when due today or in the next 2 days
+function dueColor(issue) {
+  if (issue.status === 'done') return 'text-gray-500';
+  const due = issue.dueDate.slice(0, 10);
+  const soon = new Date();
+  soon.setDate(soon.getDate() + 2);
+  if (due < new Date().toLocaleDateString('en-CA')) return 'text-red-600';
+  return due <= soon.toLocaleDateString('en-CA') ? 'text-amber-600' : 'text-gray-500';
+}
+
 const COLUMNS = [
   ['todo', 'To do'],
   ['in_progress', 'In progress'],
@@ -33,7 +43,7 @@ function Card({ issue, onOpen }) {
       <p>{issue.title}</p>
       <p className="mt-1 text-xs text-gray-500">{issue.priority}</p>
       {issue.dueDate && (
-        <p className={`text-xs ${issue.status !== 'done' && issue.dueDate.slice(0, 10) < new Date().toLocaleDateString('en-CA') ? 'text-red-600' : 'text-gray-500'}`}>
+        <p className={`text-xs ${dueColor(issue)}`}>
           Due {issue.dueDate.slice(0, 10)}
         </p>
       )}
