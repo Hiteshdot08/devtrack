@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import ThemeToggle from './ThemeToggle';
 import { useAuth } from '../context/useAuth';
 import NotificationBell from './NotificationBell';
 
@@ -10,6 +11,7 @@ export default function Navbar() {
       <Link to="/" className="text-xl font-bold text-blue-600">DevTrack</Link>
       {!loading && (
         <div className="flex items-center gap-4">
+          <ThemeToggle />
           {user ? (
             <>
               <NotificationBell />

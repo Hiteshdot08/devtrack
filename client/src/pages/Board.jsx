@@ -43,7 +43,7 @@ function Card({ issue, onOpen }) {
       <p className="font-mono text-xs text-blue-600">{issue.project.key}-{issue.number}</p>
       <p>{issue.title}</p>
       {issue.blocked && <p className="text-xs font-semibold text-red-600">Blocked</p>}
-      <p className="mt-1 text-xs text-gray-500">{issue.priority}</p>
+      <span className={`my-1 inline-block rounded-full px-2 py-0.5 text-xs font-semibold capitalize priority-${issue.priority}`}>{issue.priority}</span>
       {issue.dueDate && (
         <p className={`text-xs ${dueColor(issue)}`}>
           Due {issue.dueDate.slice(0, 10)}

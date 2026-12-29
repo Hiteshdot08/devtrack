@@ -1,1 +1,46 @@
 @import "tailwindcss";
+
+/* Dark is the default; <html class="light"> switches back to the light colours */
+html:not(.light) {
+  color-scheme: dark;
+  --color-white: #1e293b;
+  --color-gray-50: #0f172a;
+  --color-gray-100: #162033;
+  --color-gray-200: #162033;
+  --color-gray-500: #94a3b8;
+  --color-gray-600: #cbd5e1;
+  --color-gray-900: #f1f5f9;
+  --color-blue-100: #1e3a5f;
+  --color-amber-50: #3b2f0b;
+}
+html:not(.light) body { background: var(--color-gray-50); color: var(--color-gray-900); }
+html:not(.light) .text-white { color: #fff; }
+html:not(.light) .text-blue-600 { color: #60a5fa; }
+html:not(.light) .text-red-600 { color: #f87171; }
+html:not(.light) .text-green-700 { color: #4ade80; }
+html:not(.light) :is(nav, input, select, textarea) { border-color: #475569; }
+html:not(.light) .recharts-cartesian-grid line { stroke: #334155; }
+html:not(.light) .recharts-default-tooltip { background: #1e293b !important; border-color: #475569 !important; }
+
+/* Polish */
+body { -webkit-font-smoothing: antialiased; }
+nav { position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 12px rgb(0 0 0 / 0.18); }
+.min-h-screen { background-image: radial-gradient(900px 400px at 50% -100px, rgb(59 130 246 / 0.14), transparent); }
+main h1 { letter-spacing: -0.02em; }
+main h1.text-4xl { font-size: clamp(2.25rem, 6vw, 3.5rem); line-height: 1.1; }
+input:not([type="checkbox"], [type="color"]), select, textarea { border-radius: 10px; }
+:is(input, select, textarea):focus { outline: 2px solid #3b82f6; outline-offset: 1px; }
+:is(button, a).bg-blue-600 { border-radius: 10px; font-weight: 600; transition: filter 0.15s, box-shadow 0.15s; }
+:is(button, a).bg-blue-600:hover { filter: brightness(1.12); box-shadow: 0 6px 18px rgb(37 99 235 / 0.4); }
+.bg-white:is(.shadow, .shadow-sm) { border: 1px solid rgb(148 163 184 / 0.18); border-radius: 12px; transition: border-color 0.15s, box-shadow 0.15s; }
+.bg-white:is(.shadow, .shadow-sm):hover { border-color: rgb(96 165 250 / 0.7); box-shadow: 0 8px 20px rgb(0 0 0 / 0.18); }
+.bg-gray-100, .bg-gray-200 { border-radius: 14px; }
+
+.priority-low { background: rgb(100 116 139 / 0.2); color: #64748b; }
+.priority-medium { background: rgb(59 130 246 / 0.18); color: #2563eb; }
+.priority-high { background: rgb(245 158 11 / 0.2); color: #b45309; }
+.priority-urgent { background: rgb(239 68 68 / 0.2); color: #dc2626; }
+html:not(.light) .priority-low { color: #cbd5e1; }
+html:not(.light) .priority-medium { color: #93c5fd; }
+html:not(.light) .priority-high { color: #fcd34d; }
+html:not(.light) .priority-urgent { color: #fca5a5; }
