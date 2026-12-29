@@ -54,7 +54,16 @@ export default function IssueModal({ workspaceId, issue, onClose, onSaved }) {
   });
   const comments = useQuery({
     queryKey: commentsKey,
-    queryFn: async () => (await api.get(`${url}/comments`)).data.items,
+    queryFn: async () => {
+      const all = [];
+      let cursor;
+      do {
+        const res = await api.get(`${url}/comments`, { params: { limit: 100, cursor } });
+        all.push(...res.data.items);
+        cursor = res.data.nextCursor || undefined;
+      } while (cursor);
+      return all;
+    },
   });
   const activity = useQuery({
     queryKey: ['activity', issue.id, user.id, issue.version],

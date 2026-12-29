@@ -93,13 +93,15 @@ const verifySignup = asyncHandler(async (req, res) => {
     await prisma.otp.delete({ where: { id: otp.id } });
     throw new ApiError(400, 'Invalid or expired code', 'INVALID_OTP');
   }
-  if (otp.attempts >= OTP_MAX_ATTEMPTS) {
+  // Count the attempt before comparing, so parallel guesses cannot skip the limit
+  const counted = await prisma.otp.updateMany({
+    where: { id: otp.id, attempts: { lt: OTP_MAX_ATTEMPTS } },
+    data: { attempts: { increment: 1 } },
+  });
+  if (!counted.count) {
     throw new ApiError(429, 'Too many attempts. Request a new code.', 'OTP_ATTEMPTS_EXCEEDED');
   }
-
-  const ok = await compareOtp(code, otp.codeHash);
-  if (!ok) {
-    await prisma.otp.update({ where: { id: otp.id }, data: { attempts: { increment: 1 } } });
+  if (!(await compareOtp(code, otp.codeHash))) {
     throw new ApiError(400, 'Invalid or expired code', 'INVALID_OTP');
   }
 

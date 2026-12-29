@@ -14,7 +14,7 @@ const auth = require('../controllers/authController');
 const router = express.Router();
 
 router.post('/signup', otpLimiter, validate(signupSchema), auth.signup);
-router.post('/verify-signup', validate(verifySignupSchema), auth.verifySignup);
+router.post('/verify-signup', loginLimiter, validate(verifySignupSchema), auth.verifySignup);
 router.post('/login', loginLimiter, validate(loginSchema), auth.login);
 router.post('/forgot-password', otpLimiter, validate(forgotPasswordSchema), auth.forgotPassword);
 router.post('/verify-reset', loginLimiter, validate(verifySignupSchema), auth.verifyResetCode);
