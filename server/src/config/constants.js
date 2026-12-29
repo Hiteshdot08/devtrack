@@ -6,20 +6,6 @@ const ISSUE_STATUS = ['todo', 'in_progress', 'in_review', 'done'];
 
 const ISSUE_PRIORITY = ['low', 'medium', 'high', 'urgent'];
 
-const ACTIVITY_ACTIONS = [
-  'issue_created',
-  'issue_updated',
-  'status_changed',
-  'assigned',
-  'issue_archived',
-  'comment_added',
-  'comment_edited',
-  'comment_deleted',
-  'member_added',
-  'member_removed',
-  'role_changed',
-];
-
 const PASSWORD_REGEX = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
 
 const BCRYPT_ROUNDS = 12;
@@ -38,7 +24,6 @@ module.exports = {
   ROLE_RANK,
   ISSUE_STATUS,
   ISSUE_PRIORITY,
-  ACTIVITY_ACTIONS,
   PASSWORD_REGEX,
   BCRYPT_ROUNDS,
   ACCESS_TOKEN_TTL,

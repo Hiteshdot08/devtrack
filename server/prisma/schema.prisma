@@ -90,7 +90,6 @@ model Workspace {
 
   creator      User              @relation(fields: [createdBy], references: [id], onDelete: Restrict)
   members      WorkspaceMember[]
-  invites      Invite[]
   projects     Project[]
   issues       Issue[]
   labels       Label[]
@@ -116,23 +115,6 @@ model WorkspaceMember {
   @@unique([workspaceId, userId])
   @@index([userId])
   @@map("workspace_members")
-}
-
-model Invite {
-  id          String    @id @default(uuid())
-  workspaceId String
-  email       String
-  role        Role      @default(member)
-  tokenHash   String
-  expiresAt   DateTime
-  acceptedAt  DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-
-  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-
-  @@index([workspaceId])
-  @@map("invites")
 }
 
 model Project {

@@ -1,7 +1,6 @@
-const { transporter } = require('../config/mailer');
 const { OTP_EXPIRY_MINUTES } = require('../config/constants');
 
-// HTTPS API, because Render's free tier blocks SMTP ports
+// Brevo's HTTPS API, because Render's free tier blocks SMTP ports
 async function sendWithBrevo({ to, subject, text, html }) {
   const from = process.env.FROM_EMAIL || '';
   const match = /^(.*)<(.+)>$/.exec(from);
@@ -33,19 +32,9 @@ async function send({ to, subject, text, html }) {
     await sendWithBrevo({ to, subject, text, html });
     return;
   }
-
-  if (!process.env.SMTP_HOST) {
-    console.log(`\n[DEV MAIL] To: ${to}\nSubject: ${subject}\n${text}\n`);
-    return;
-  }
-
-  await transporter.sendMail({
-    from: process.env.FROM_EMAIL,
-    to,
-    subject,
-    text,
-    html,
-  });
+  // No key: print the email while developing, but never log codes on the live server
+  if (process.env.NODE_ENV === 'production') throw new Error('BREVO_API_KEY is missing');
+  console.log(`[DEV MAIL] To: ${to}\nSubject: ${subject}\n${text}\n`);
 }
 
 async function sendVerificationEmail(email, code) {
@@ -54,16 +43,10 @@ async function sendVerificationEmail(email, code) {
   await send({ to: email, subject: 'Verify your DevTrack account', text, html });
 }
 
-async function sendInviteEmail(email, workspaceName, link) {
-  const text = `You have been invited to join "${workspaceName}" on DevTrack. Accept here: ${link}`;
-  const html = `<p>You have been invited to join <strong>${workspaceName}</strong> on DevTrack.</p><p><a href="${link}">Accept the invite</a></p>`;
-  await send({ to: email, subject: `Invitation to ${workspaceName} on DevTrack`, text, html });
-}
-
 async function sendPasswordResetEmail(email, code) {
   const text = `Your DevTrack password reset code is ${code}. It expires in ${OTP_EXPIRY_MINUTES} minutes. If you did not ask for this, ignore this email.`;
   const html = `<p>Your DevTrack password reset code is:</p><h2 style="letter-spacing:4px">${code}</h2><p>It expires in ${OTP_EXPIRY_MINUTES} minutes. If you did not ask for this, ignore this email.</p>`;
   await send({ to: email, subject: 'Reset your DevTrack password', text, html });
 }
 
-module.exports = { sendVerificationEmail, sendInviteEmail, sendPasswordResetEmail };
+module.exports = { sendVerificationEmail, sendPasswordResetEmail };

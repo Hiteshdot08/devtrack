@@ -27,12 +27,6 @@ const loginSchema = {
   }),
 };
 
-const refreshSchema = {
-  body: z.object({
-    refreshToken: z.string().min(1).optional(),
-  }),
-};
-
 const forgotPasswordSchema = { body: z.object({ email }) };
 
 const resetPasswordSchema = {
@@ -40,6 +34,6 @@ const resetPasswordSchema = {
 };
 
 module.exports = {
-  signupSchema, verifySignupSchema, loginSchema, refreshSchema,
+  signupSchema, verifySignupSchema, loginSchema,
   forgotPasswordSchema, resetPasswordSchema,
 };
